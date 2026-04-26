@@ -1,0 +1,118 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* PinResQ Design System — Emergency Red + Soft Pastels.
+   All colors MUST be HSL. */
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222 25% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 25% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 25% 12%;
+
+    /* Brand emergency red */
+    --primary: 354 82% 54%;
+    --primary-foreground: 0 0% 100%;
+    --primary-soft: 354 100% 96%;
+    --primary-glow: 354 90% 64%;
+
+    --secondary: 220 20% 97%;
+    --secondary-foreground: 222 25% 12%;
+
+    --muted: 220 16% 96%;
+    --muted-foreground: 222 12% 45%;
+
+    --accent: 354 100% 97%;
+    --accent-foreground: 354 82% 44%;
+
+    --destructive: 354 82% 54%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 16% 92%;
+    --input: 220 16% 92%;
+    --ring: 354 82% 54%;
+
+    /* Stat card surfaces */
+    --stat-red-bg: 354 100% 97%;
+    --stat-red-fg: 354 82% 54%;
+    --stat-blue-bg: 215 100% 97%;
+    --stat-blue-fg: 215 85% 56%;
+    --stat-green-bg: 145 70% 95%;
+    --stat-green-fg: 145 65% 38%;
+    --stat-purple-bg: 265 80% 97%;
+    --stat-purple-fg: 265 60% 56%;
+
+    --radius: 1rem;
+
+    --shadow-card: 0 4px 24px -8px hsl(220 30% 20% / 0.08);
+    --shadow-cta: 0 12px 28px -10px hsl(354 82% 54% / 0.5);
+    --shadow-floating: 0 16px 40px -12px hsl(220 30% 20% / 0.18);
+
+    --gradient-hero-side: linear-gradient(135deg, hsl(354 100% 97%) 0%, hsl(354 100% 94%) 100%);
+  }
+
+  .dark {
+    --background: 222 30% 8%;
+    --foreground: 0 0% 98%;
+    --card: 222 28% 11%;
+    --card-foreground: 0 0% 98%;
+    --popover: 222 28% 11%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 354 82% 58%;
+    --primary-foreground: 0 0% 100%;
+    --primary-soft: 354 40% 18%;
+    --secondary: 222 22% 16%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 222 22% 16%;
+    --muted-foreground: 220 12% 65%;
+    --accent: 354 40% 18%;
+    --accent-foreground: 0 0% 98%;
+    --border: 222 22% 18%;
+    --input: 222 22% 18%;
+    --ring: 354 82% 58%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  h1, h2, h3, h4 {
+    @apply tracking-tight;
+  }
+}
+
+@layer utilities {
+  .shadow-card { box-shadow: var(--shadow-card); }
+  .shadow-cta { box-shadow: var(--shadow-cta); }
+  .shadow-floating { box-shadow: var(--shadow-floating); }
+  .bg-hero-side { background: var(--gradient-hero-side); }
+
+  /* Hide scrollbar utility for chip rows */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+}
+
+@keyframes pinresq-ring {
+  0% { transform: translateX(-50%) scale(0.8); opacity: 0.6; }
+  100% { transform: translateX(-50%) scale(1.4); opacity: 0; }
+}

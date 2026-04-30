@@ -7,16 +7,18 @@ public class ReportRequest {
     private Double longitude;
     private String priority;
     private String locationLabel;
+    private boolean confirmed;
 
     public ReportRequest() {}
 
-    public ReportRequest(String type, String description, Double latitude, Double longitude, String priority, String locationLabel) {
+    public ReportRequest(String type, String description, Double latitude, Double longitude, String priority, String locationLabel, boolean confirmed) {
         this.type = type;
         this.description = description;
         this.latitude = latitude;
         this.longitude = longitude;
         this.priority = priority;
         this.locationLabel = locationLabel;
+        this.confirmed = confirmed;
     }
 
     // Getters and Setters
@@ -32,4 +34,6 @@ public class ReportRequest {
     public void setPriority(String priority) { this.priority = priority; }
     public String getLocationLabel() { return locationLabel; }
     public void setLocationLabel(String locationLabel) { this.locationLabel = locationLabel; }
+    public boolean isConfirmed() { return confirmed; }
+    public void setConfirmed(boolean confirmed) { this.confirmed = confirmed; }
 }

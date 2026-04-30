@@ -6,8 +6,12 @@ import com.pinresq.model.Report;
 import com.pinresq.model.User;
 import com.pinresq.repository.ReportRepository;
 import com.pinresq.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -18,12 +22,16 @@ import java.util.stream.Collectors;
 @Service
 public class ReportService {
 
+    private static final Logger log = LoggerFactory.getLogger(ReportService.class);
+
     private final ReportRepository reportRepository;
     private final UserRepository userRepository;
+    private final org.springframework.messaging.simp.SimpMessagingTemplate messagingTemplate;
 
-    public ReportService(ReportRepository reportRepository, UserRepository userRepository) {
+    public ReportService(ReportRepository reportRepository, UserRepository userRepository, org.springframework.messaging.simp.SimpMessagingTemplate messagingTemplate) {
         this.reportRepository = reportRepository;
         this.userRepository = userRepository;
+        this.messagingTemplate = messagingTemplate;
     }
 
     public List<ReportResponse> getAllReports() {
@@ -32,6 +40,7 @@ public class ReportService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional
     public ReportResponse createReport(ReportRequest request) {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepository.findByEmail(email).orElseThrow();
@@ -49,10 +58,23 @@ public class ReportService {
                 .locationLabel(request.getLocationLabel())
                 .build();
 
-        reportRepository.save(report);
-        return mapToResponse(report);
+        try {
+            reportRepository.saveAndFlush(report);
+        } catch (DataAccessException e) {
+            log.error("Failed to persist report to database (check DB connection/URL/schema).", e);
+            throw e;
+        }
+        ReportResponse response = mapToResponse(report);
+        try {
+            messagingTemplate.convertAndSend("/topic/reports", response);
+        } catch (RuntimeException e) {
+            // WebSocket issues should not prevent DB persistence
+            log.warn("Report persisted, but failed to publish websocket update.", e);
+        }
+        return response;
     }
 
+    @Transactional
     public ReportResponse assignReport(String reportId, String responderId) {
         Report report = reportRepository.findById(UUID.fromString(reportId)).orElseThrow();
         User responder = userRepository.findById(UUID.fromString(responderId)).orElseThrow();
@@ -63,14 +85,15 @@ public class ReportService {
         report.setAssignedAt(LocalDateTime.now());
         report.setStatus("in_progress");
 
-        reportRepository.save(report);
+        reportRepository.saveAndFlush(report);
         return mapToResponse(report);
     }
 
+    @Transactional
     public ReportResponse updateReportStatus(String reportId, String status) {
         Report report = reportRepository.findById(UUID.fromString(reportId)).orElseThrow();
         report.setStatus(status);
-        reportRepository.save(report);
+        reportRepository.saveAndFlush(report);
         return mapToResponse(report);
     }
 

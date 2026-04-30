@@ -6,6 +6,8 @@ import { reportsService } from "@/lib/services";
 import type { Report } from "@/lib/types";
 import { Loader2, Navigation } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import SockJS from "sockjs-client";
+import { Client } from "@stomp/stompjs";
 
 const priorityColor: Record<Report["priority"], string> = {
   high: "#E53E5C",
@@ -89,10 +91,36 @@ const MapPage = () => {
       (err) => {
         console.error("GPS Error:", err);
       },
-      { enableHighAccuracy: true }
+      { enableHighAccuracy: true, maximumAge: 1000, timeout: 5000 }
     );
 
-    return () => navigator.geolocation.clearWatch(watchId);
+    // WebSocket Subscription for Real-time Reports
+    const socket = new SockJS(`${import.meta.env.VITE_API_URL}/ws`);
+    const stompClient = new Client({
+      webSocketFactory: () => socket,
+      reconnectDelay: 5000,
+      onConnect: () => {
+        stompClient.subscribe("/topic/reports", (message) => {
+          const newReport = JSON.parse(message.body);
+          setReports((prev) => {
+            if (!prev) return [newReport];
+            if (prev.some((r) => r.id === newReport.id)) return prev;
+            return [newReport, ...prev];
+          });
+          toast({
+            title: "New Incident Reported",
+            description: `${newReport.type}: ${newReport.description.substring(0, 50)}...`,
+          });
+        });
+      },
+    });
+
+    stompClient.activate();
+
+    return () => {
+      navigator.geolocation.clearWatch(watchId);
+      if (stompClient.active) stompClient.deactivate();
+    };
   }, []);
 
   const center = useMemo<[number, number]>(() => {

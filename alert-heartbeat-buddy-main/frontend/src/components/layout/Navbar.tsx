@@ -54,12 +54,7 @@ function linksForRole(role: UserRole | undefined) {
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link to="/" className="flex items-center gap-2 select-none">
-      <div className="relative">
-        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-foreground shadow-cta">
-          <span className="text-lg font-bold leading-none">+</span>
-        </div>
-        <MapPin className="absolute -bottom-1 -right-1 h-3.5 w-3.5 fill-primary text-primary" strokeWidth={2.5} />
-      </div>
+      <img src="/logo.png" alt="PinResQ Logo" className="h-9 w-9 rounded-md object-cover shadow-cta" />
       <div className={compact ? "" : "leading-tight"}>
         <div className="font-extrabold tracking-tight text-foreground">
           PIN<span className="text-primary">RESQ</span>

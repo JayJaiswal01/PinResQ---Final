@@ -100,12 +100,7 @@ const Auth = () => {
       {/* Brand panel */}
       <aside className="hidden lg:flex flex-col justify-between bg-hero-side p-12">
         <Link to="/" className="flex items-center gap-2">
-          <div className="relative">
-            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground shadow-cta">
-              <span className="text-xl font-bold leading-none">+</span>
-            </div>
-            <MapPin className="absolute -bottom-1 -right-1 h-4 w-4 fill-primary text-primary" strokeWidth={2.5} />
-          </div>
+          <img src="/logo.png" alt="PinResQ Logo" className="h-10 w-10 rounded-md object-cover shadow-cta" />
           <div>
             <div className="font-extrabold text-lg">
               PIN<span className="text-primary">RESQ</span>

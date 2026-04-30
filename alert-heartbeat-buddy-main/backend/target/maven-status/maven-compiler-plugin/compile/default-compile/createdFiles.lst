@@ -13,12 +13,16 @@ com\pinresq\security\JwtService.class
 com\pinresq\dto\ReportResponse.class
 com\pinresq\service\ReportService.class
 com\pinresq\dto\AuthenticationResponse$AuthenticationResponseBuilder.class
+com\pinresq\config\WebSocketConfig.class
 com\pinresq\dto\AuthenticationRequest.class
 com\pinresq\dto\AuthenticationResponse$UserDto.class
 com\pinresq\dto\ReportRequest.class
 com\pinresq\security\JwtAuthenticationFilter.class
+com\pinresq\config\DatabaseConnectionVerifier.class
 com\pinresq\PinResqApplication.class
 com\pinresq\config\ApplicationConfig.class
 com\pinresq\dto\RegisterRequest.class
+com\pinresq\dto\StatusUpdateRequest.class
+com\pinresq\dto\AssignRequest.class
 com\pinresq\model\User$UserBuilder.class
 com\pinresq\dto\ReportResponse$ReportResponseBuilder.class

@@ -161,10 +161,11 @@ export const mockBackend = {
     );
   },
 
-  async createReport(input: Omit<Report, "id" | "createdAt" | "status">): Promise<Report> {
+  async createReport(input: Omit<Report, "id" | "createdAt" | "status"> & { confirmed?: boolean }): Promise<Report> {
     await sleep(250);
+    const { confirmed: _c, ...reportData } = input;
     const report: Report = {
-      ...input,
+      ...reportData,
       id: uid(),
       status: "active",
       createdAt: new Date().toISOString(),

@@ -55,6 +55,7 @@ export const reportsService = {
     longitude: number;
     priority: Report["priority"];
     locationLabel?: string;
+    confirmed: boolean;
     user: User;
   }): Promise<Report> {
     const payload = {
@@ -64,6 +65,7 @@ export const reportsService = {
       longitude: input.longitude,
       priority: input.priority,
       locationLabel: input.locationLabel,
+      confirmed: input.confirmed,
     };
     try {
       const { data } = await api.post<Report>("/api/reports", payload);

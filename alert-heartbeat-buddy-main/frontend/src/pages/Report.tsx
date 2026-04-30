@@ -34,6 +34,8 @@ const Report = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [locating, setLocating] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const [hasImage, setHasImage] = useState(false);
 
   useEffect(() => { document.title = "Report Emergency · PinResQ"; }, []);
 
@@ -56,8 +58,8 @@ const Report = () => {
       (pos) => {
         form.setValue("latitude", Number(pos.coords.latitude.toFixed(6)), { shouldValidate: true });
         form.setValue("longitude", Number(pos.coords.longitude.toFixed(6)), { shouldValidate: true });
-        if (!form.getValues("locationLabel")) {
-          form.setValue("locationLabel", `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`);
+        if (!form.getValues("locationLabel") || form.getValues("locationLabel").includes(",")) {
+          fetchReverseGeocode(pos.coords.latitude, pos.coords.longitude);
         }
         setLocating(false);
         toast({ title: "Location captured", description: "GPS coordinates added to your report." });
@@ -66,8 +68,20 @@ const Report = () => {
         setLocating(false);
         toast({ title: "Couldn't get location", description: err.message, variant: "destructive" });
       },
-      { enableHighAccuracy: true, timeout: 10_000 },
+      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 5000 },
     );
+  };
+
+  const fetchReverseGeocode = async (la: number, ln: number) => {
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${la}&lon=${ln}`);
+      const data = await res.json();
+      if (data.display_name) {
+        form.setValue("locationLabel", data.display_name.split(",").slice(0, 3).join(","), { shouldValidate: true });
+      }
+    } catch (err) {
+      console.error("Geocode error:", err);
+    }
   };
 
   const onSubmit = async (v: FormValues) => {
@@ -84,6 +98,7 @@ const Report = () => {
         longitude: v.longitude,
         priority: meta.priority,
         locationLabel: v.locationLabel || undefined,
+        confirmed,
         user,
       });
       toast({ title: "Report submitted", description: "Help is on the way. Stay safe." });
@@ -160,9 +175,7 @@ const Report = () => {
                 onChange={(la, ln) => {
                   form.setValue("latitude", la, { shouldValidate: true });
                   form.setValue("longitude", ln, { shouldValidate: true });
-                  if (!form.getValues("locationLabel")) {
-                    form.setValue("locationLabel", `${la.toFixed(4)}, ${ln.toFixed(4)}`);
-                  }
+                  fetchReverseGeocode(la, ln);
                 }}
               />
             </div>
@@ -193,19 +206,58 @@ const Report = () => {
             )}
           </div>
 
-          <div>
-            <Label className="mb-2 block">Upload (Optional)</Label>
-            <div className="flex gap-3">
-              <button type="button" className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-card py-4 text-sm text-muted-foreground hover:border-primary hover:text-primary">
-                <Camera className="h-4 w-4" /> Camera
-              </button>
-              <button type="button" className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-card py-4 text-sm text-muted-foreground hover:border-primary hover:text-primary">
-                <ImageIcon className="h-4 w-4" /> Gallery
-              </button>
+          <div className="space-y-4">
+            <div>
+              <Label className="mb-2 block">Upload Incident Photo</Label>
+              <div className="flex gap-3">
+                <button 
+                  type="button" 
+                  onClick={() => setHasImage(!hasImage)}
+                  className={`flex-1 flex items-center justify-center gap-2 rounded-xl border border-dashed py-4 text-sm transition-all ${
+                    hasImage ? "border-primary bg-primary-soft text-primary" : "border-border bg-card text-muted-foreground hover:border-primary"
+                  }`}
+                >
+                  <Camera className="h-4 w-4" /> {hasImage ? "Photo selected" : "Take Photo"}
+                </button>
+                <button 
+                  type="button"
+                  onClick={() => setHasImage(!hasImage)}
+                  className={`flex-1 flex items-center justify-center gap-2 rounded-xl border border-dashed py-4 text-sm transition-all ${
+                    hasImage ? "border-primary bg-primary-soft text-primary" : "border-border bg-card text-muted-foreground hover:border-primary"
+                  }`}
+                >
+                  <ImageIcon className="h-4 w-4" /> {hasImage ? "Photo selected" : "Gallery"}
+                </button>
+              </div>
             </div>
+
+            <div className="flex items-center space-x-2 rounded-xl border border-border bg-card p-4">
+              <input 
+                type="checkbox" 
+                id="confirm" 
+                checked={confirmed}
+                onChange={(e) => setConfirmed(e.target.checked)}
+                className="h-5 w-5 rounded border-gray-300 text-primary focus:ring-primary" 
+              />
+              <label htmlFor="confirm" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                I confirm this is a real emergency
+              </label>
+            </div>
+
+            {(!hasImage && !confirmed) && (
+              <p className="text-[11px] text-destructive font-medium italic">
+                * Please upload a photo or check the confirmation box to submit.
+              </p>
+            )}
           </div>
 
-          <Button type="submit" variant="emergency" size="xl" className="w-full" disabled={form.formState.isSubmitting}>
+          <Button 
+            type="submit" 
+            variant="emergency" 
+            size="xl" 
+            className="w-full" 
+            disabled={form.formState.isSubmitting || (!hasImage && !confirmed)}
+          >
             {form.formState.isSubmitting ? "Submitting…" : "Submit Report"}
           </Button>
         </form>

@@ -1,8 +1,5 @@
 {
   "$schema": "https://railway.app/railway.schema.json",
-  "build": {
-    "root": "alert-heartbeat-buddy-main/backend"
-  },
   "deploy": {
     "startCommand": "mvn spring-boot:run",
     "restartPolicyType": "ON_FAILURE"

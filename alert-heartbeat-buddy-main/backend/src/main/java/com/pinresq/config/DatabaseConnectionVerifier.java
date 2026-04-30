@@ -26,24 +26,22 @@ public class DatabaseConnectionVerifier {
     @EventListener(ApplicationReadyEvent.class)
     public void logDatabaseConnectionInfo() {
         try {
-            String databaseName = jdbcTemplate.queryForObject("SELECT DATABASE()", String.class);
-            String port = jdbcTemplate.queryForObject("SELECT @@port", String.class);
-            String hostname = jdbcTemplate.queryForObject("SELECT @@hostname", String.class);
+            String databaseName = jdbcTemplate.queryForObject("SELECT current_database()", String.class);
+            String user = jdbcTemplate.queryForObject("SELECT current_user", String.class);
+            String version = jdbcTemplate.queryForObject("SELECT version()", String.class);
 
             if (dataSource instanceof HikariDataSource hikari) {
-                log.info("Connected to MySQL: jdbcUrl='{}', user='{}', database='{}', host='{}', port='{}'",
+                log.info("Connected to Database: jdbcUrl='{}', user='{}', database='{}', version='{}'",
                         hikari.getJdbcUrl(),
-                        hikari.getUsername(),
+                        user,
                         databaseName,
-                        hostname,
-                        port
+                        version
                 );
             } else {
-                log.info("Connected to MySQL: database='{}', host='{}', port='{}' (DataSource: {})",
+                log.info("Connected to Database: database='{}', user='{}', version='{}'",
                         databaseName,
-                        hostname,
-                        port,
-                        dataSource.getClass().getName()
+                        user,
+                        version
                 );
             }
         } catch (Exception e) {

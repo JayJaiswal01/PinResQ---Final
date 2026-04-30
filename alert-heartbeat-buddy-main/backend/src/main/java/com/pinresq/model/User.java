@@ -9,7 +9,7 @@ import java.util.UUID;
 public class User {
 
     @Id
-    @Column(columnDefinition = "BINARY(16)")
+    @Column(columnDefinition = "UUID")
     private UUID id;
 
     @Column(nullable = false)

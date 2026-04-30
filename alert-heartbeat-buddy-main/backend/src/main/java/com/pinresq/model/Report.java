@@ -9,10 +9,10 @@ import java.util.UUID;
 public class Report {
 
     @Id
-    @Column(columnDefinition = "BINARY(16)")
+    @Column(columnDefinition = "UUID")
     private UUID id;
 
-    @Column(name = "user_id", columnDefinition = "BINARY(16)")
+    @Column(name = "user_id", columnDefinition = "UUID")
     private UUID userId;
 
     @Column(name = "user_name")
@@ -39,7 +39,7 @@ public class Report {
     @Column(name = "location_label")
     private String locationLabel;
 
-    @Column(name = "assigned_to_id", columnDefinition = "BINARY(16)")
+    @Column(name = "assigned_to_id", columnDefinition = "UUID")
     private UUID assignedToId;
 
     @Column(name = "assigned_to_name")
